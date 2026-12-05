@@ -69,7 +69,11 @@ def _write_script(tmp_path, body):
 def test_run_missing_script_errors_without_raising(tmp_path, capsys):
     code = cli.main(["run", str(tmp_path / "ghost.py")])
     assert code == 1
-    assert "no such file" in capsys.readouterr().err
+    # Rich prints the error on stdout (`✗ File not found`), and the command
+    # returns 1 instead of raising out of the handler.
+    captured = capsys.readouterr()
+    assert "File not found" in captured.out
+    assert "ghost.py" in captured.out
 
 
 def test_run_executes_the_script_as_main(tmp_path, capsys):

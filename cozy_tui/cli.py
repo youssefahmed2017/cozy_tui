@@ -629,7 +629,7 @@ def main(argv=None) -> int:
     if func is None:
         # No subcommand: keep the bare `cozy-tui` / `python -m cozy_tui` launching
         # the demo, matching the library's long-standing behavior.
-        return parser.print_help()
+        return _cmd_demo(args)
     return func(args)
 
 

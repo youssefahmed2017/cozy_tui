@@ -88,7 +88,7 @@ jobs:
 
   # ── 2. never publish something that doesn't pass ────────────────────────────
   # ci.yml triggers on branch pushes, so a tag push alone would run nothing.
-  # The matrix is trimmed to the ends of the supported range — the full 3x3
+  # The matrix is trimmed to the ends of the supported range — the full matrix
   # already ran on master; this is the "does the tagged commit work" check.
   test:
     name: test (${{ matrix.os }}, py${{ matrix.python-version }})
@@ -98,7 +98,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-        python-version: ["3.10", "3.12"]
+        python-version: ["3.10", "3.13"]
     steps:
       - uses: actions/checkout@v5
 
@@ -146,7 +146,7 @@ jobs:
           "
           /tmp/probe/bin/cozy-tui --version
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dist
           path: dist/
@@ -166,7 +166,7 @@ jobs:
     permissions:
       id-token: write # required for Trusted Publishing; nothing else needs it
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: dist
           path: dist/
@@ -183,7 +183,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: dist
           path: dist/
@@ -206,7 +206,7 @@ jobs:
           print(f"{len(body)} chars of notes")
           PY
 
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           body_path: RELEASE_NOTES.md
           files: dist/*
