@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-pip install -e .[dev]        # editable install with pytest + Pillow (Image widget) + RestrictedPython (aquarium's Cheat Console) + miniaudio (aquarium's sound.py)
+pip install -e .[dev]        # editable install with pytest + Pillow (Image widget)
 python -m pytest -q          # run the whole suite
 python -m pytest tests/test_render.py -q          # one file
 python -m pytest tests/test_render.py::test_name  # one test
@@ -42,7 +42,7 @@ Tests are pure-Python and headless — **never** require a real terminal:
 - Reading the screen (`ui.screen`/`lines`/`cell`) **composes first**, matching `App.snapshot()`. Beyond freshness, parts of this library settle over two passes (a `Tabs` panel or docked `Box` starts at a placeholder size and gets its real one from `dock_resize` *during* a draw).
 - **Animations need `ui.advance(...)`**, not just timers: `Tabs` deliberately draws no content while its underline glides, so a test that switches tabs and reads immediately sees an empty panel — correctly, since a user would too. `advance()` moves a virtual clock that `_CLOCK_MODULES` (motion/tabs/button/spinner/animated_label) read through, so nothing sleeps. Several DevTools tests only passed before because they switched tabs *before* the first draw, never starting the glide.
 - Pure-logic tests (widths, style, event parsing, easing, game rules) need no app at all — no harness there either.
-- Example apps that live outside the package (`examples/aquarium/aquarium.py`, `examples/game_2048/…`) are loaded via `importlib.util.spec_from_file_location` and exercised as **pure logic** — no `App`/`Widget` involved (`tests/test_aquarium.py`, `tests/test_game_2048.py`).
+- Example apps that live outside the package (`examples/game_2048/…`) are loaded via `importlib.util.spec_from_file_location` and exercised as **pure logic** — no `App`/`Widget` involved (`tests/test_game_2048.py`). TermQuarium used to be tested the same way; it now lives in its own repo and its tests are not part of this suite.
 - Clipboard tests self-skip when no platform backend is available (see `tests/test_clipboard.py`); CI runs them under Xvfb/sway to exercise the X11/Wayland backends for real.
 
 ## Architecture
@@ -174,17 +174,5 @@ Shared by every widget that borrows Rich's rendering instead of reimplementing i
 ## Examples (`examples/`)
 Each example is a self-contained folder run directly (`python examples/<name>/<name>.py`, or `cozy-tui run …`) — they are the library's stress tests as much as its demos, and several have real test coverage in `tests/`. They import `cozy_tui` as an installed package; nothing in `cozy_tui/` imports back.
 
-### TermQuarium (`examples/aquarium/`)
-By far the largest example — a full aquarium-sim game, and the main place this library gets exercised at scale (thousands of lines, hundreds of live widgets, continuous `tick_interval` animation). Structure:
-
-- `aquarium.py` — the runnable entry point and the whole UI/game-loop layer (screens, input, steering blends, spawning). Kept as the single entry file on purpose; its module docstring is a chronological "Step N / Phase N" design log explaining *why* each mechanic works the way it does — read it before changing behavior.
-- `termquarium/` — the game systems factored out so `aquarium.py` doesn't have to hold everything: `constants.py` (all tunables + shop/species/treat tables), `fish.py`, `steering.py`, `relationships.py`, `economy.py`, `shop.py`, `world.py` (day/night + water temperature off one shared 0..1 day fraction), `tank_objects.py`, `bubbles.py`/`leaves.py`/`dreams.py`/`vignettes.py` (ambience), `inspectors.py`/`ui.py`/`styles.py` (panels), `save.py`, `cloud.py`, `console.py`, `sound.py` (optional, lazily-imported `miniaudio` playback for `sounds/`'s ambience loops/SFX — silent, not a crash, wherever it isn't installed or there's no audio device).
-- `save.py` — versioned plain-JSON saves under `~/.termquarium/saves/` (`SAVE_VERSION`, `safe_filename()`). Deliberately inspectable/shareable; migrate rather than break the format.
-- `console.py` — the backtick **Cheat Console** for setting up a scenario in seconds during testing. It *is* RestrictedPython now, not a hand-rolled parser with a `run()` escape hatch bolted on: every typed line is compiled and run through RestrictedPython directly (a real sandboxing compiler, used by Zope/Plone, that rejects dunder/attribute-gadget escapes at compile time) — tried first as a single expression (`eval`, showing its return value), falling back to a real `exec` (with `print()` captured) for anything that isn't one (a loop, an assignment, several statements). Every command is a plain Python function with a real signature and its own docstring (`help()` reads directly from `__doc__`, so usage text can't drift from the real signature) — RestrictedPython is a hard, always-imported dependency of this module now, not lazy.
-- `cloud.py` + `website/api/` — optional cloud saves. The client is stdlib `urllib` on `app.run_worker()` threads (no asyncio, no new dependency); the server is a small FastAPI app deployed as a Vercel Python function (`index.py` routing + auth, `store.py` logic). Auth is a locally-generated **Cloud Key** sent as `Authorization: Bearer …` and used directly as the storage namespace — no accounts, no login. `_safe_name()` in `index.py` intentionally duplicates `save.py`'s sanitization (separate deployment, can't import it).
-- `update.py` + `termquarium/updater.py` — the Windows auto-updater launcher (`update.exe`, not `TermQuarium.exe`, is what desktop shortcuts point at, since Windows can't overwrite a running executable). Applies any already-staged build instantly on launch, then checks/stages a newer one in the background at most once every 24h. `TermQuarium.spec`/`update.spec`/`TermQuarium.iss` (PyInstaller/Inno Setup, git-ignored) package it.
-- `website/` — the static marketing/docs site (plus `documentation/`), deployed separately via the `vercel.json` files.
-
-Tests: `tests/test_aquarium.py` (steering/movement), `test_termquarium_world.py`, `test_termquarium_save.py`, `test_termquarium_console.py`, `test_termquarium_adventure.py`, `test_termquarium_cloud.py`, `test_termquarium_cloud_api.py`, `test_termquarium_updater.py`.
-
-See `examples/aquarium/CLAUDE.md` for this example's own commands and a deeper module-by-module map.
+### TermQuarium
+The aquarium sim used to live at `examples/aquarium/` and was the largest example in this tree. It now lives in its own repository, [youssefahmed2017/TermQuarium](https://github.com/youssefahmed2017/TermQuarium). Nothing in `cozy_tui/` imports it, and this repo's tests do not cover it.

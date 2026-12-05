@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- **TermQuarium left this repository.** The aquarium example, its website, and
+  the tests that imported `examples.aquarium` (`tests/test_aquarium.py` and
+  `tests/test_termquarium_*.py`) are gone. The game lives in
+  [youssefahmed2017/TermQuarium](https://github.com/youssefahmed2017/TermQuarium).
+  This package's test suite covers cozy_tui only. `RestrictedPython` and
+  `miniaudio` are no longer dev extras; they existed for that example's cheat
+  console and sound playback.
+
+### Fixed
+
+- **`cozy-tui` with no subcommand printed help instead of launching the demo.**
+  The README, `python -m cozy_tui`, and the CLI itself describe a bare
+  invocation as the demo. `main()` calls that demo again.
+
 ### Added
 
 - **TermQuarium: Personality System 2.0** — fish now earn stackable
@@ -150,6 +166,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [docs/widgets.md](docs/widgets.md#animatedlabel--animations).
 
 ### Changed
+
+- **Package license metadata is an SPDX expression.** `license = "MIT"`
+  replaces the deprecated `license = { text = "MIT" }` table, and the
+  `License :: OSI Approved :: MIT License` classifier is dropped. setuptools
+  warned on every install that the old form stops working in February 2027.
 
 - **Examples use the new layout controls and `State`.** `calculator`'s two
   display lines are now `State`s the key handlers `.set()` (no more

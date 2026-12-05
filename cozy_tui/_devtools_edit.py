@@ -13,10 +13,9 @@ widget mutation in this library takes.
 **Values are parsed structurally, never evaluated.** ``ast.parse(mode="eval")``
 checks the shape (one call, keyword arguments only) and ``ast.literal_eval``
 handles each value, so an edited snippet can only ever supply plain literals --
-never call a function, read an attribute, or run arbitrary code. This mirrors
-TermQuarium's Cheat Console parser (examples/aquarium/termquarium/console.py),
-for the same reason: a devtool that takes typed input should not be an eval
-prompt, even one pointed at your own process.
+never call a function, read an attribute, or run arbitrary code. This is the
+same rule TermQuarium's Cheat Console followed: a devtool that takes typed
+input should not be an eval prompt, even one pointed at your own process.
 
 ``Style(...)`` is the single exception to "literals only", and it is
 special-cased structurally rather than looked up: its own arguments must

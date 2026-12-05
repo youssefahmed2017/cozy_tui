@@ -8,8 +8,9 @@ starts.
 
 **Goal:** let application code `await` things (HTTP calls, cloud saves, any
 I/O-bound work) without spinning up one OS thread per call, the way
-`examples/aquarium/termquarium/cloud.py` currently has to via
-`app.run_worker()`.
+an app that does one blocking call per thread (TermQuarium's cloud saves,
+which now live in [their own repo](https://github.com/youssefahmed2017/TermQuarium))
+currently has to via `app.run_worker()`.
 
 ### Where things stand today
 
@@ -86,6 +87,14 @@ Net effect: many concurrent coroutines (e.g. several simultaneous cloud-save
 requests) share one real event loop instead of one OS thread each, delivered
 through the exact plumbing `run_worker` already uses — additive, low-risk, no
 behavior change for apps that don't use it.
+
+## TermQuarium
+
+The game described in the sections below moved out of this repository to
+[youssefahmed2017/TermQuarium](https://github.com/youssefahmed2017/TermQuarium).
+The notes are the design as it stood when the example lived here
+(`examples/aquarium/`). They are not a map of files in this tree, and
+`tests/test_aquarium.py` is no longer part of this suite.
 
 ## TermQuarium: Personality System 2.0
 
